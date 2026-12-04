@@ -167,6 +167,44 @@ class WeeklySummaryTests(unittest.TestCase):
         self.assertEqual(summary, {"read": 3, "run": 1})
 
 
+class MonthlySummaryTests(unittest.TestCase):
+    def test_counts_only_in_month_checks(self):
+        from habits import monthly_summary
+
+        habits = add_habit([], "read")
+        for day in (date(2026, 10, 31), date(2026, 11, 1), date(2026, 11, 30)):
+            check(habits, "read", day)
+        self.assertEqual(monthly_summary(habits, "2026-11"), {"read": 2})
+
+    def test_default_month_uses_today(self):
+        from habits import monthly_summary
+
+        habits = add_habit([], "run")
+        check(habits, "run", date(2026, 11, 10))
+        check(habits, "run", date(2026, 12, 1))
+        self.assertEqual(
+            monthly_summary(habits, today=date(2026, 11, 15)), {"run": 1}
+        )
+
+    def test_invalid_month_strings(self):
+        from habits import monthly_summary
+
+        for month in ("November", "2026-13", "2026-1", "2026/11"):
+            with self.assertRaises(ValueError):
+                monthly_summary([], month)
+
+    def test_multiple_habits(self):
+        from habits import monthly_summary
+
+        habits = add_habit(add_habit([], "read"), "run")
+        check(habits, "read", date(2026, 11, 1))
+        check(habits, "read", date(2026, 11, 2))
+        check(habits, "run", date(2026, 11, 3))
+        self.assertEqual(
+            monthly_summary(habits, "2026-11"), {"read": 2, "run": 1}
+        )
+
+
 class CompletionRateTests(unittest.TestCase):
     def test_rate_over_window(self):
         from datetime import date
