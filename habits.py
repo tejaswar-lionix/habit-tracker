@@ -97,6 +97,25 @@ def weekly_summary(habits, today=None):
     }
 
 
+def monthly_summary(habits, month=None, today=None):
+    """Count checks per habit in a calendar month."""
+    if month is None:
+        month = (today or date.today()).isoformat()[:7]
+    if len(month) != 7 or month[4] != "-":
+        raise ValueError("month must be formatted as YYYY-MM")
+    try:
+        parsed = date.fromisoformat(month + "-01")
+    except ValueError as error:
+        raise ValueError("month must be formatted as YYYY-MM") from error
+    prefix = parsed.isoformat()[:7]
+    return {
+        habit["name"]: sum(
+            1 for stamp in habit["checks"] if stamp.startswith(prefix)
+        )
+        for habit in habits
+    }
+
+
 def export_history(habits, path):
     rows = []
     for habit in habits:
