@@ -19,6 +19,7 @@ python3 -c "from habits import *; export_history(add_habit([], 'read'), 'history
 - Consecutive-day streak calculation
 - Longest run of consecutive days with longest_streak(habits, name)
 - Seven-day summary with weekly_summary(habits)
+- Monthly check counts with monthly_summary(habits, month=None, today=None)
 - CSV history export with export_history(habits, path)
 
 ## Tests
